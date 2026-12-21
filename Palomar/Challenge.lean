@@ -87,11 +87,11 @@ def IsSymTensor {m : ℕ} (T : (Fin m → Fin 3) → ℂ) : Prop := ∀ σ : Equ
 def tensorDiag {m : ℕ} (T : (Fin m → Fin 3) → ℂ) (θ : R3) : ℂ :=
   ∑ idx : Fin m → Fin 3, T idx * ∏ k : Fin m, (θ (idx k) : ℂ)
 def tensorMap {m : ℕ} (A : Matrix (Fin 3) (Fin 3) ℂ) (T : (Fin m → Fin 3) → ℂ) (idx : Fin m → Fin 3) : ℂ :=
-  ∑ j : Fin m → Fin 3, (∏ k : Fin m, A (idx k) (j k)) * T j
+  ∑ j : Fin m → Fin 3, T j * ∏ k : Fin m, A (idx k) (j k)
 noncomputable def rayTransformM {m : ℕ} (f : SymTensor m) (x θ : R3) : ℂ :=
   ∫ t : ℝ, tensorDiag (f (x + t • θ)) θ
 noncomputable def projPerpMat (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
-  1 - Matrix.of fun i j => ((ξ i * ξ j / ‖ξ‖ ^ 2 : ℝ) : ℂ)
+  fun i j => (if i = j then 1 else 0) - ((‖ξ‖⁻¹ * ξ i : ℝ) : ℂ) * ((‖ξ‖⁻¹ * ξ j : ℝ) : ℂ)
 noncomputable def solProjM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
   tensorMap (projPerpMat ξ) T
 def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
@@ -99,7 +99,7 @@ def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
 def saintVenantM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
   tensorMap (crossMat3C ξ) T
 def symProd {m : ℕ} (ξ : R3) (w : (Fin m → Fin 3) → ℂ) (idx : Fin (m + 1) → Fin 3) : ℂ :=
-  ((m + 1 : ℂ)⁻¹) * ∑ k : Fin (m + 1), (ξ (idx k) : ℂ) * w (fun j : Fin m => idx (k.succAbove j))
+  ((m + 1 : ℂ)⁻¹) * ∑ p : Fin (m + 1), (ξ (idx p) : ℂ) * w (idx ∘ p.succAbove)
 noncomputable def probeDir (b : OrthonormalBasis (Fin 3) ℝ R3) {m : ℕ} (r : Fin (m + 1)) : R3 :=
   (1 / Real.sqrt (1 + (r : ℝ) ^ 2)) • (b 0 + (r : ℝ) • b 1)
 noncomputable def lagrangeWeight (m : ℕ) (k r : Fin (m + 1)) : ℂ :=

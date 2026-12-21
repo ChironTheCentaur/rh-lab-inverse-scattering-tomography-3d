@@ -79,11 +79,11 @@ def IsSymTensor {m : ℕ} (T : (Fin m → Fin 3) → ℂ) : Prop := ∀ σ : Equ
 def tensorDiag {m : ℕ} (T : (Fin m → Fin 3) → ℂ) (θ : R3) : ℂ :=
   ∑ idx : Fin m → Fin 3, T idx * ∏ k : Fin m, (θ (idx k) : ℂ)
 def tensorMap {m : ℕ} (A : Matrix (Fin 3) (Fin 3) ℂ) (T : (Fin m → Fin 3) → ℂ) (idx : Fin m → Fin 3) : ℂ :=
-  ∑ j : Fin m → Fin 3, (∏ k : Fin m, A (idx k) (j k)) * T j
+  ∑ j : Fin m → Fin 3, T j * ∏ k : Fin m, A (idx k) (j k)
 noncomputable def rayTransformM {m : ℕ} (f : SymTensor m) (x θ : R3) : ℂ :=
   ∫ t : ℝ, tensorDiag (f (x + t • θ)) θ
 noncomputable def projPerpMat (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
-  1 - Matrix.of fun i j => ((ξ i * ξ j / ‖ξ‖ ^ 2 : ℝ) : ℂ)
+  fun i j => (if i = j then 1 else 0) - ((‖ξ‖⁻¹ * ξ i : ℝ) : ℂ) * ((‖ξ‖⁻¹ * ξ j : ℝ) : ℂ)
 noncomputable def solProjM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
   tensorMap (projPerpMat ξ) T
 def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
@@ -91,7 +91,7 @@ def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
 def saintVenantM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
   tensorMap (crossMat3C ξ) T
 def symProd {m : ℕ} (ξ : R3) (w : (Fin m → Fin 3) → ℂ) (idx : Fin (m + 1) → Fin 3) : ℂ :=
-  ((m + 1 : ℂ)⁻¹) * ∑ k : Fin (m + 1), (ξ (idx k) : ℂ) * w (fun j : Fin m => idx (k.succAbove j))
+  ((m + 1 : ℂ)⁻¹) * ∑ p : Fin (m + 1), (ξ (idx p) : ℂ) * w (idx ∘ p.succAbove)
 noncomputable def probeDir (b : OrthonormalBasis (Fin 3) ℝ R3) {m : ℕ} (r : Fin (m + 1)) : R3 :=
   (1 / Real.sqrt (1 + (r : ℝ) ^ 2)) • (b 0 + (r : ℝ) • b 1)
 noncomputable def lagrangeWeight (m : ℕ) (k r : Fin (m + 1)) : ℂ :=
@@ -194,6 +194,7 @@ theorem cubic_helmholtz_fixed_k_global_uniqueness_3D {L k : ℝ} (hL : 0 < L) (h
   MathlibExt.Analysis.Scattering.NonlinearKerrMaxwellInverse3D.cubic_helmholtz_fixed_k_global_uniqueness_3D
     hL hk hκ₁_supp hκ₂_supp hκ₁_int hκ₂_int hκ₁_L2 hκ₂_L2 hdata
 
+set_option maxHeartbeats 1600000 in
 theorem kerr_maxwell_fixed_k_uniqueness_and_holder_stability_3D {L α S_H : ℝ}
     (hL : 0 < L) (hα : 0 < α) (hSH : 0 ≤ S_H) {χ₁ χ₂ : R3 → ℂ}
     (hχ₁_supp : ∀ x, x ∉ boxSetND e3 L → χ₁ x = 0) (hχ₂_supp : ∀ x, x ∉ boxSetND e3 L → χ₂ x = 0)
@@ -257,6 +258,7 @@ theorem nonlinearBackscatter3D_visible_uniqueness {X : Set R3} (hX : MeasurableS
         (schrodingerTotalField_isLippmannSchwinger hX hR hXsub Q₂ (lt_of_le_of_lt hq₂ hη)))
   exact congrArg Subtype.val hQeq
 
+set_option maxHeartbeats 800000 in
 theorem nonlinearBackscatter3D_sobolev_stability {X : Set R3} (hX : MeasurableSet X)
     {R K η s S δ : ℝ} (hR : 0 < R) (hK : 0 < K) (hXsub : X ⊆ closedBall (0 : R3) R)
     (hη_nn : 0 ≤ η) (hη : η < 1) (hs : 0 < s) (hS : 0 ≤ S) (hδ_nn : 0 ≤ δ)
@@ -296,11 +298,14 @@ theorem nonlinearBackscatter3D_sobolev_stability {X : Set R3} (hX : MeasurableSe
         MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier 3
           (fun k θ => MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D k θ hX hR hXsub Q₂) ξ‖ ^ 2) := by
     funext ξ
-    simp only [backscatterToFourier,
-      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier,
-      backscatterAmp, MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D,
-      heq_u₁, heq_u₂, scalarPlaneWave3D, MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.planeWaveFun]
-    rfl
+    dsimp only [backscatterToFourier,
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier]
+    split_ifs
+    · rfl
+    · simp only [backscatterAmp,
+        MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D,
+        heq_u₁, heq_u₂]
+      rfl
   rw [hfun_eq] at hdata_int hdata_bd
   exact MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D_sobolev_stability
     hX hR hK hXsub hη_nn hη hs hS hδ_nn hcontract hq₁ hq₂ hsob_int hsob hdata_int hdata_bd
@@ -340,6 +345,7 @@ theorem rayTransformM_solenoidal_L2_stability_3D {m : ℕ} {f : SymTensor m}
   MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.rayTransformM_solenoidal_L2_stability_3D
     hf1 hf2 hfsym b hb2 S hS_int hS_match hsol_int
 
+set_option maxHeartbeats 800000 in
 theorem explicit_single_farField_cuboid_stability_3D
     {lo₁ hi₁ lo₂ hi₂ : Fin 3 → ℝ} (hlt₁ : ∀ j, lo₁ j < hi₁ j) (hlt₂ : ∀ j, lo₂ j < hi₂ j)
     {k R h_min c₀ L_lip M₁ M₂ ε_ff : ℝ} {q₀ : ℂ}
@@ -379,6 +385,7 @@ theorem explicit_single_farField_cuboid_stability_3D
     mem_supportedL2_of_ae_zero measurableSet_closedBall
       (Eventually.of_forall fun x hx => hsupp2 x fun hD => hx (hD2R hD))
   exact MathlibExt.Analysis.Scattering.ExplicitSingleFarFieldShapeStability3D.explicit_single_farField_cuboid_stability_3D
+    (D₁ := D₁) (D₂ := D₂)
     hk hR hh hc₀ hq₀ hLl hM₁ hM₂ hD1R hD2R hside1 hside2 ⟨η₁, hη₁_mem⟩ ⟨η₂, hη₂_mem⟩ u₁ u₂
     hCpos hsupp1 hsupp2 hbd1 hbd2 hlip1 hlip2 hff hε0 hεlt
 
