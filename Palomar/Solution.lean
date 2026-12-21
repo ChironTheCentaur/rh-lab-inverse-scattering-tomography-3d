@@ -176,10 +176,6 @@ private lemma schrodingerTotalField_isLippmannSchwinger {k : ℝ} {θ : R3} {X :
   unfold MathlibExt.Analysis.Scattering.BackscatteringUniqueness.schrodingerVolumeRaw
   rw [← sub_eq_add_neg]; rfl
 
-private lemma scalarPlaneWave3D_eq_planeWaveFun (k : ℝ) (θ x : R3) :
-    scalarPlaneWave3D k θ x =
-      MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.planeWaveFun k θ x := rfl
-
 private lemma backscatterAmp_eq_nonlinearBackscatter3D (k : ℝ) (θ : R3)
     {X : Set R3} (hX : MeasurableSet X) {R : ℝ} (hR : 0 < R) (hXsub : X ⊆ closedBall (0 : R3) R)
     (q : MathlibExt.Analysis.Scattering.DiffractionTomographyConvergence.SupportedL2 X hX)
@@ -190,8 +186,6 @@ private lemma backscatterAmp_eq_nonlinearBackscatter3D (k : ℝ) (θ : R3)
   subst hu
   unfold backscatterAmp MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D
   congr 1
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-  rw [scalarPlaneWave3D_eq_planeWaveFun]
 
 private lemma backscatterToFourier_eq_of_eq (B₁ B₂ : ℝ → R3 → ℂ)
     (hB : ∀ k θ, B₁ k θ = B₂ k θ) (ξ : R3) :
@@ -200,8 +194,8 @@ private lemma backscatterToFourier_eq_of_eq (B₁ B₂ : ℝ → R3 → ℂ)
   unfold backscatterToFourier
     MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier
   by_cases hξ : ξ = 0
-  · simp only [if_pos hξ]
-  · simp only [if_neg hξ, hB]
+  · simp [hξ]
+  · simp [hξ, hB]
 
 private lemma nonlinearBackscatterContractConst_eq (R K η : ℝ) :
     nonlinearBackscatterContractConst R K η =
@@ -335,7 +329,7 @@ theorem nonlinearBackscatter3D_sobolev_stability {X : Set R3} (hX : MeasurableSe
   rw [hfun_eq] at hdata_int hdata_bd
   rw [nonlinearBackscatterContractConst_eq] at hcontract ⊢
   have hQsub : ((Q₁ - Q₂ : MathlibExt.Analysis.Scattering.DiffractionTomographyConvergence.SupportedL2 X hX) :
-      Lp ℂ 2 (volume : Measure R3)) = q₁ - q₂ := Submodule.coe_sub Q₁ Q₂
+      Lp ℂ 2 (volume : Measure R3)) = q₁ - q₂ := Submodule.coe_sub _ Q₁ Q₂
   have hQnorm : ‖Q₁ - Q₂‖ = ‖q₁ - q₂‖ := congrArg norm hQsub
   rw [← hQsub] at hsob_int hsob
   rw [← hQnorm]
