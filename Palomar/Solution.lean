@@ -176,6 +176,37 @@ private lemma schrodingerTotalField_isLippmannSchwinger {k : ℝ} {θ : R3} {X :
   unfold MathlibExt.Analysis.Scattering.BackscatteringUniqueness.schrodingerVolumeRaw
   rw [← sub_eq_add_neg]; rfl
 
+private lemma scalarPlaneWave3D_eq_planeWaveFun (k : ℝ) (θ x : R3) :
+    scalarPlaneWave3D k θ x =
+      MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.planeWaveFun k θ x := rfl
+
+private lemma backscatterAmp_eq_nonlinearBackscatter3D (k : ℝ) (θ : R3)
+    {X : Set R3} (hX : MeasurableSet X) {R : ℝ} (hR : 0 < R) (hXsub : X ⊆ closedBall (0 : R3) R)
+    (q : MathlibExt.Analysis.Scattering.DiffractionTomographyConvergence.SupportedL2 X hX)
+    {u : Lp ℂ ⊤ (volume.restrict X)}
+    (hu : u = MathlibExt.Analysis.Scattering.BackscatteringUniqueness.schrodingerTotalField k θ hX hR hXsub q) :
+    backscatterAmp k θ X (q : Lp ℂ 2 (volume : Measure R3)) u =
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D k θ hX hR hXsub q := by
+  subst hu
+  unfold backscatterAmp MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  rw [scalarPlaneWave3D_eq_planeWaveFun]
+
+private lemma backscatterToFourier_eq_of_eq (B₁ B₂ : ℝ → R3 → ℂ)
+    (hB : ∀ k θ, B₁ k θ = B₂ k θ) (ξ : R3) :
+    backscatterToFourier B₁ ξ =
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier 3 B₂ ξ := by
+  unfold backscatterToFourier
+    MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier
+  by_cases hξ : ξ = 0
+  · simp only [if_pos hξ]
+  · simp only [if_neg hξ, hB]
+
+private lemma nonlinearBackscatterContractConst_eq (R K η : ℝ) :
+    nonlinearBackscatterContractConst R K η =
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatterContractConst R K η := rfl
+
 end Bridge
 
 theorem cubic_helmholtz_fixed_k_global_uniqueness_3D {L k : ℝ} (hL : 0 < L) (hk : 0 < k)
@@ -283,12 +314,14 @@ theorem nonlinearBackscatter3D_sobolev_stability {X : Set R3} (hX : MeasurableSe
     ⟨q₁, mem_supportedL2_of_ae_zero hX hq₁_supp⟩
   let Q₂ : MathlibExt.Analysis.Scattering.DiffractionTomographyConvergence.SupportedL2 X hX :=
     ⟨q₂, mem_supportedL2_of_ae_zero hX hq₂_supp⟩
-  have heq_u₁ : ∀ k θ, u₁ k θ =
-      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.schrodingerTotalField k θ hX hR hXsub Q₁ :=
-    fun k θ => lippmannSchwinger_eq_schrodingerTotalField hX hR hXsub Q₁ (lt_of_le_of_lt hq₁ hη) (hu₁ k θ)
-  have heq_u₂ : ∀ k θ, u₂ k θ =
-      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.schrodingerTotalField k θ hX hR hXsub Q₂ :=
-    fun k θ => lippmannSchwinger_eq_schrodingerTotalField hX hR hXsub Q₂ (lt_of_le_of_lt hq₂ hη) (hu₂ k θ)
+  have hB₁ : ∀ k θ, backscatterAmp k θ X q₁ (u₁ k θ) =
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D k θ hX hR hXsub Q₁ :=
+    fun k θ => backscatterAmp_eq_nonlinearBackscatter3D k θ hX hR hXsub Q₁
+      (lippmannSchwinger_eq_schrodingerTotalField hX hR hXsub Q₁ (lt_of_le_of_lt hq₁ hη) (hu₁ k θ))
+  have hB₂ : ∀ k θ, backscatterAmp k θ X q₂ (u₂ k θ) =
+      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D k θ hX hR hXsub Q₂ :=
+    fun k θ => backscatterAmp_eq_nonlinearBackscatter3D k θ hX hR hXsub Q₂
+      (lippmannSchwinger_eq_schrodingerTotalField hX hR hXsub Q₂ (lt_of_le_of_lt hq₂ hη) (hu₂ k θ))
   have hfun_eq : (fun ξ : R3 =>
       ‖backscatterToFourier (fun k θ => backscatterAmp k θ X q₁ (u₁ k θ)) ξ -
         backscatterToFourier (fun k θ => backscatterAmp k θ X q₂ (u₂ k θ)) ξ‖ ^ 2) =
@@ -298,15 +331,14 @@ theorem nonlinearBackscatter3D_sobolev_stability {X : Set R3} (hX : MeasurableSe
         MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier 3
           (fun k θ => MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D k θ hX hR hXsub Q₂) ξ‖ ^ 2) := by
     funext ξ
-    dsimp only [backscatterToFourier,
-      MathlibExt.Analysis.Scattering.BackscatteringUniqueness.backscatterToFourier]
-    split_ifs
-    · rfl
-    · simp only [backscatterAmp,
-        MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D,
-        heq_u₁, heq_u₂]
-      rfl
+    rw [backscatterToFourier_eq_of_eq _ _ hB₁ ξ, backscatterToFourier_eq_of_eq _ _ hB₂ ξ]
   rw [hfun_eq] at hdata_int hdata_bd
+  rw [nonlinearBackscatterContractConst_eq] at hcontract ⊢
+  have hQsub : ((Q₁ - Q₂ : MathlibExt.Analysis.Scattering.DiffractionTomographyConvergence.SupportedL2 X hX) :
+      Lp ℂ 2 (volume : Measure R3)) = q₁ - q₂ := Submodule.coe_sub Q₁ Q₂
+  have hQnorm : ‖Q₁ - Q₂‖ = ‖q₁ - q₂‖ := congrArg norm hQsub
+  rw [← hQsub] at hsob_int hsob
+  rw [← hQnorm]
   exact MathlibExt.Analysis.Scattering.BackscatteringUniqueness.nonlinearBackscatter3D_sobolev_stability
     hX hR hK hXsub hη_nn hη hs hS hδ_nn hcontract hq₁ hq₂ hsob_int hsob hdata_int hdata_bd
 
