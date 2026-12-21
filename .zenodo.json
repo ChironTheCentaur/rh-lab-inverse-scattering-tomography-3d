@@ -1,0 +1,23 @@
+{
+  "title": "3D Nonlinear Inverse Scattering, Backscattering, Symmetric m-Tensor Tomography, and Single-Far-Field Shape Stability in Lean 4",
+  "upload_type": "software",
+  "description": "Consolidated Mathlib-only Lean 4 (v4.36.0) formalization of four 3D inverse scattering and integral geometry pillars: (1) fixed-frequency global uniqueness and optimal-frequency polynomial Holder L^2 stability for 3D cubic nonlinear Helmholtz and vector Kerr-Maxwell equations; (2) full nonlinear 3D Lippmann-Schwinger Schrodinger backscattering uniqueness and unconditional Sobolev stability; (3) Sharafutdinov 3D symmetric m-tensor X-ray tomography (exact reconstruction, solenoidal injectivity, potential kernel, and global L^2 stability for all m in N); and (4) explicit closed-form single-far-field stability for 3D cuboid scatterers. All 7 challenge theorems and library capstones verify with zero sorry and strictly standard Lean axioms.",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "inverse scattering",
+    "Kerr-Maxwell",
+    "backscattering",
+    "tensor tomography",
+    "Sharafutdinov",
+    "single-far-field stability"
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "version": "0.1.0"
+}

@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: 3D Nonlinear Inverse Scattering, Backscattering, Symmetric m-Tensor Tomography, and Single-Far-Field Shape Stability
+  description: 'Consolidated Mathlib-only Lean 4 (v4.36.0) formalization of four 3D inverse
+    scattering and integral geometry pillars: (1) higher-order linearization fixed-frequency
+    global uniqueness and optimal-frequency polynomial Holder L^2 stability (delta^{2a/(2a+3)},
+    beating Mandache logarithmic barrier) for 3D cubic nonlinear Helmholtz (-Delta - k^2) u +
+    kappa u^3 = 0 and 3D vector Kerr-Maxwell equations curl curl E - k^2 E + chi^{(3)} (E . E) E = 0;
+    (2) full nonlinear 3D Lippmann-Schwinger Schrodinger inverse backscattering uniqueness and
+    unconditional quantitative Sobolev stability for small potentials; (3) Sharafutdinov 3D
+    Euclidean symmetric m-tensor X-ray tomography for arbitrary order m in N, including explicit
+    Lagrange-Fourier reconstruction, Helmholtz-Hodge solenoidal injectivity, Saint-Venant
+    annihilation, potential-field kernel characterization, and explicit global solenoidal L^2
+    stability; and (4) explicit closed-form single-far-field shape stability (1/16th-root
+    logarithmic rate) for 3D cuboid scatterers, quantifying Blasten (2018) corner-vanishing
+    uniqueness.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  - math.FA
+  - math.CA
+  msc2020:
+  - 35R30
+  - 35P25
+  - 44A12
+sources:
+- title: Inverse problems for elliptic equations with power type nonlinearities
+  authors:
+  - Matti Lassas
+  - Tony Liimatainen
+  - Yi-Hsuan Lin
+  - Mikko Salo
+  type: paper
+  location: Journal de Mathematiques Pures et Appliquees 145 (2021), 44-82, doi:10.1016/j.matpur.2020.11.006
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Formalizes the higher-order linearization mechanism (fixed-frequency quadrilinear
+    plane-wave Fourier recovery on the 4k-ball, global uniqueness, and optimal-frequency
+    polynomial Holder L^2 stability) for 3D cubic nonlinear Helmholtz and vector Kerr-Maxwell
+    equations on the cube Q_L, taking the linearized third-order perturbation fields W_1, W_2 as
+    explicit hypotheses.
+- title: Inverse backscattering
+  authors:
+  - Gregory Eskin
+  - James Ralston
+  type: paper
+  location: Journal d'Analyse Mathematique 58 (1992), 177-190, doi:10.1007/BF02790361
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Formalizes small-potential nonlinear 3D Schrodinger backscattering uniqueness and
+    quantitative Sobolev L^2 stability directly from the exact Lippmann-Schwinger integral
+    equation in the Born contraction regime sqrt(R/(2 pi)) ||q||_2 <= eta < 1.
+- title: Integral Geometry of Tensor Fields
+  authors:
+  - Vladimir A. Sharafutdinov
+  type: book
+  location: Inverse and Ill-Posed Problems Series, VSP, Utrecht, 1994, ISBN 978-9067641654
+  relationship: formalizes
+  author_endorsement: n/a
+  note: 'Formalizes 3D Euclidean symmetric m-tensor X-ray tomography for every order m in N:
+    exact pointwise solenoidal reconstruction, Helmholtz-Hodge solenoidal injectivity,
+    Saint-Venant annihilation, potential-field kernel characterization, and explicit global
+    solenoidal L^2 stability.'
+- title: Nonradiating sources and transmission eigenfunctions vanish at corners and edges
+  authors:
+  - Eemeli Blasten
+  type: paper
+  location: SIAM Journal on Mathematical Analysis 50 (2018), no. 6, 6255-6270, doi:10.1137/18M1182048
+  relationship: background
+  author_endorsement: n/a
+  note: Background establishing qualitative corner-vanishing uniqueness for nonradiating polyhedral
+    sources; explicit_single_farField_cuboid_stability_3D proves an explicit closed-form
+    quantitative single-far-field stability bound for 3D cuboid scatterers without Lambert W
+    functions.
+completeness:
+  scope: complete
+  note: All 7 flagship challenge theorems in Palomar/Challenge.lean and all audited library
+    theorems verify with zero sorry and strictly standard Lean axioms (propext, Classical.choice,
+    Quot.sound). In the nonlinear Helmholtz and Kerr-Maxwell theorems, the third-order linearized
+    solution fields W_1, W_2 are supplied as explicit hypotheses rather than derived from a
+    nonlinear implicit-function-theorem solver; in backscattering, potentials lie in the explicit
+    small-norm Lippmann-Schwinger contraction regime.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized 3D nonlinear Helmholtz & vector Kerr-Maxwell quadrilinear Green
+      identities, 3D Lippmann-Schwinger backscattering contraction and Sobolev stability,
+      Sharafutdinov arbitrary-order symmetric m-tensor X-ray inversion, and anisotropic corner
+      CGO single-far-field cuboid stability.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Every proof is
+    checked by the Lean 4 kernel using strictly standard axioms.
+fidelity:
+  divergences: None between Palomar.Challenge and Palomar.Solution. All definitions use standard
+    Mathlib calculus, Bochner integral, Fourier, and L^p APIs on R^3 = EuclideanSpace R (Fin 3).
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and all audited
+    declarations strictly within {propext, Classical.choice, Quot.sound}.
+alignment:
+  namespace: InverseScatteringTomography3DChallenge
+  statements:
+  - source: Fixed-frequency global uniqueness for 3D cubic nonlinear Helmholtz equation
+    lean: InverseScatteringTomography3DChallenge.cubic_helmholtz_fixed_k_global_uniqueness_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to NonlinearKerrMaxwellInverse3D.cubic_helmholtz_fixed_k_global_uniqueness_3D.
+  - source: 3D vector Kerr-Maxwell fixed-frequency uniqueness and optimal-frequency polynomial Holder L^2 stability
+    lean: InverseScatteringTomography3DChallenge.kerr_maxwell_fixed_k_uniqueness_and_holder_stability_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to NonlinearKerrMaxwellInverse3D.kerr_maxwell_fixed_k_uniqueness_and_holder_stability_3D.
+  - source: Small-potential nonlinear 3D Lippmann-Schwinger backscattering uniqueness
+    lean: InverseScatteringTomography3DChallenge.nonlinearBackscatter3D_visible_uniqueness
+    module: Palomar.Solution
+    status: proved
+    note: Bridges variational Lippmann-Schwinger hypothesis to BackscatteringUniqueness.nonlinearBackscatter3D_visible_uniqueness.
+  - source: Unconditional small-potential nonlinear 3D backscattering Sobolev stability
+    lean: InverseScatteringTomography3DChallenge.nonlinearBackscatter3D_sobolev_stability
+    module: Palomar.Solution
+    status: proved
+    note: Bridges variational Lippmann-Schwinger hypothesis to BackscatteringUniqueness.nonlinearBackscatter3D_sobolev_stability.
+  - source: Sharafutdinov 3D symmetric m-tensor X-ray solenoidal injectivity, Saint-Venant annihilation, and potential kernel
+    lean: InverseScatteringTomography3DChallenge.rayTransformM_solenoidal_injective_and_potential_kernel_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to TensorTomography3D.rayTransformM_solenoidal_injective_and_kernel_3D and potential_kernel_characterization_3D.
+  - source: Sharafutdinov global solenoidal L^2 stability for arbitrary symmetric m-tensors
+    lean: InverseScatteringTomography3DChallenge.rayTransformM_solenoidal_L2_stability_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to TensorTomography3D.rayTransformM_solenoidal_L2_stability_3D.
+  - source: Explicit closed-form single-far-field cuboid shape stability in 3D
+    lean: InverseScatteringTomography3DChallenge.explicit_single_farField_cuboid_stability_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to ExplicitSingleFarFieldShapeStability3D.explicit_single_farField_cuboid_stability_3D.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream helper modules from facebookresearch/atlas-lean under Apache-2.0 (see NOTICE).
+related_formalizations: []

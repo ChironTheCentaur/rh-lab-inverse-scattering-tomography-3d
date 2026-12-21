@@ -1,0 +1,28 @@
+name = "InverseScatteringTomography3D"
+version = "0.1.0"
+defaultTargets = ["InverseScatteringTomography3D"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "MathlibExt"
+globs = ["MathlibExt.+"]
+
+[[lean_lib]]
+name = "InverseScatteringTomography3D"
+roots = ["InverseScatteringTomography3D"]
+
+[[lean_lib]]
+name = "Palomar"
+
+[[lean_lib]]
+name = "AxiomAudit"
+roots = ["AxiomAudit"]
