@@ -21,6 +21,8 @@ open scoped RealInnerProductSpace
 
 namespace InverseScatteringTomography3DChallenge
 
+noncomputable section
+
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 abbrev C3 := EuclideanSpace ℂ (Fin 3)
@@ -41,14 +43,14 @@ def boxCube (d : ℕ) (L : ℝ) : Set (Fin d → ℝ) := Set.univ.pi fun _ : Fin
 noncomputable def boxPoint {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ (Rd (m + 1))) (j : Fin (m + 1))
     (t : ℝ) (y : Fin m → ℝ) : Rd (m + 1) := boxCoordEquiv b (j.insertNth t y)
 def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (L : ℝ) : Set (Rd d) :=
-  {x : Rd d | ∀ j : Fin d, ⟪b j, x⟫_ℝ ∈ Set.Ioc (-L / 2) (L / 2)}
+  {x : Rd d | ∀ j : Fin d, ⟪b j, x⟫ ∈ Set.Ioc (-L / 2) (L / 2)}
 noncomputable def boxBoundaryFlux3D (L : ℝ) (u v : R3 → ℂ) : ℂ :=
   ∑ j : Fin 3, ∫ y in boxCube 2 L,
     ((u (boxPoint e3 j (L / 2) y) * partDeriv3 j v (boxPoint e3 j (L / 2) y) -
         partDeriv3 j u (boxPoint e3 j (L / 2) y) * v (boxPoint e3 j (L / 2) y)) -
       (u (boxPoint e3 j (-L / 2) y) * partDeriv3 j v (boxPoint e3 j (-L / 2) y) -
         partDeriv3 j u (boxPoint e3 j (-L / 2) y) * v (boxPoint e3 j (-L / 2) y)))
-noncomputable def scalarPlaneWave3D (k : ℝ) (θ x : R3) : ℂ := Complex.exp (Complex.I * (k : ℂ) * (⟪x, θ⟫_ℝ : ℂ))
+noncomputable def scalarPlaneWave3D (k : ℝ) (θ x : R3) : ℂ := Complex.exp (Complex.I * (k : ℂ) * (⟪x, θ⟫ : ℂ))
 noncomputable def emPlaneWaveE (k : ℝ) (θ : R3) (p : C3) (x : R3) : C3 := scalarPlaneWave3D k θ x • p
 noncomputable def vecMaxwellBoundaryFlux3D (L : ℝ) (E₀ W : R3 → C3) : ℂ :=
   ∑ j : Fin 3, ∫ y in boxCube 2 L,
@@ -108,7 +110,7 @@ noncomputable def farFieldAmp3D (k R : ℝ) (η : Lp ℂ 2 (volume : Measure R3)
     (u : Lp ℂ ⊤ (volume.restrict (Metric.closedBall (0 : R3) R))) (ω : R3) : ℂ :=
   ((k ^ 2 / (4 * Real.pi) : ℝ) : ℂ) *
     ∫ y in Metric.closedBall (0 : R3) R,
-      Complex.exp (-(Complex.I * (k : ℂ) * (⟪y, ω⟫_ℝ : ℂ))) * ((η : R3 → ℂ) y * (u : R3 → ℂ) y)
+      Complex.exp (-(Complex.I * (k : ℂ) * (⟪y, ω⟫ : ℂ))) * ((η : R3 → ℂ) y * (u : R3 → ℂ) y)
 noncomputable def shapeStabCMin (c₀ C_PW_sum : ℝ) : ℝ := c₀ ^ 2 / (103680 * Real.pi ^ 2 * C_PW_sum)
 noncomputable def shapeStabKExp (k R : ℝ) : ℝ := 1 + 2 * Real.sqrt 3 * R + 3 * k * R * (1 + 2 / k) ^ 4
 noncomputable def twoCuboidKTau (k R h_min c₀ L_lip M₁ M₂ : ℝ) : ℝ :=
@@ -202,7 +204,7 @@ theorem kerr_maxwell_fixed_k_uniqueness_and_holder_stability_3D {L α S_H : ℝ}
     let hdiff_L2 : MemLp (fun x => χ₁ x - χ₂ x) 2 volume := hχ₁_L2.sub hχ₂_L2
     (∀ (k : ℝ), 0 < k →
       (∀ θ₀ θ₁ θ₂ θ₃ p : R3, ‖θ₀‖ = 1 → ‖θ₁‖ = 1 → ‖θ₂‖ = 1 → ‖θ₃‖ = 1 → ‖p‖ = 1 →
-        ⟪p, θ₀⟫_ℝ = 0 → ⟪p, θ₁⟫_ℝ = 0 → ⟪p, θ₂⟫_ℝ = 0 → ⟪p, θ₃⟫_ℝ = 0 →
+        ⟪p, θ₀⟫ = 0 → ⟪p, θ₁⟫ = 0 → ⟪p, θ₂⟫ = 0 → ⟪p, θ₃⟫ = 0 →
         ∃ W₁ W₂ : R3 → C3, (∀ i : Fin 3, ContDiff ℝ 3 (fun y => W₁ y i)) ∧
           (∀ i : Fin 3, ContDiff ℝ 3 (fun y => W₂ y i)) ∧
           (∀ x ∈ boxSetND e3 L, curl3 (curl3 W₁) x - (k : ℂ) ^ 2 • W₁ x +
@@ -215,7 +217,7 @@ theorem kerr_maxwell_fixed_k_uniqueness_and_holder_stability_3D {L α S_H : ℝ}
     (∀ (δ : ℝ), 0 < δ →
       let k_opt : ℝ := (Real.pi / 2) * δ ^ (-(2 / (2 * α + 3)))
       (∀ θ₀ θ₁ θ₂ θ₃ p : R3, ‖θ₀‖ = 1 → ‖θ₁‖ = 1 → ‖θ₂‖ = 1 → ‖θ₃‖ = 1 → ‖p‖ = 1 →
-        ⟪p, θ₀⟫_ℝ = 0 → ⟪p, θ₁⟫_ℝ = 0 → ⟪p, θ₂⟫_ℝ = 0 → ⟪p, θ₃⟫_ℝ = 0 →
+        ⟪p, θ₀⟫ = 0 → ⟪p, θ₁⟫ = 0 → ⟪p, θ₂⟫ = 0 → ⟪p, θ₃⟫ = 0 →
         ∃ W₁ W₂ : R3 → C3, (∀ i : Fin 3, ContDiff ℝ 3 (fun y => W₁ y i)) ∧
           (∀ i : Fin 3, ContDiff ℝ 3 (fun y => W₂ y i)) ∧
           (∀ x ∈ boxSetND e3 L, curl3 (curl3 W₁) x - (k_opt : ℂ) ^ 2 • W₁ x +
@@ -380,4 +382,5 @@ theorem explicit_single_farField_cuboid_stability_3D
     hk hR hh hc₀ hq₀ hLl hM₁ hM₂ hD1R hD2R hside1 hside2 ⟨η₁, hη₁_mem⟩ ⟨η₂, hη₂_mem⟩ u₁ u₂
     hCpos hsupp1 hsupp2 hbd1 hbd2 hlip1 hlip2 hff hε0 hεlt
 
+end
 end InverseScatteringTomography3DChallenge
